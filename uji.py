@@ -871,34 +871,6 @@ class UjiView(object):
 
         for l in lines:
             l = l[:-1]  # drop trailing \n
-            if l.startswith('```'):
-                in_code_section = not in_code_section
-                l = f'$BG_BRIGHT_YELLOW {" " * 80}$RESET'
-            elif in_code_section:
-                filler = ' ' * (80 - len(l))
-                l = f'$BG_BRIGHT_YELLOW {l}{filler}$RESET'
-            else:
-                # bold
-                l = re.sub(r'\*\*([^*]*)\*\*', rf'$BOLD\1$RESET', l)
-                # italic
-                l = re.sub(r'([^*])\*([^*]*)\*([^*])', rf'\1$UNDERLINE\2$RESET\3', l)
-                # links
-                expr = r'\[([^\[(]*)\]\((.*)\)'
-                if self.show_filename_enabled:
-                    l = re.sub(expr, rf'$UNDERLINE$BLUE\1$RESET', l)
-                else:
-                    l = re.sub(expr, rf'$UNDERLINE$BLUE\2$RESET', l)
-                # inline code
-                l = re.sub(r'`([^`]*)`', rf'$RED\1$RESET', l)
-
-                # ###-style headers
-                # we're stripping the ## here and thus need to adjust the
-                # filler width
-                l = re.sub(r'^(#{1,}\s?)(.*)',
-                           lambda m: f'$BOLD$BG_BRIGHT_CYAN{m.group(2)}{" " * (80 - len(m.group(1)) - len(m.group(2)))}$RESET', l)
-
-                # checkboxes [ ], [x] or [X]
-                l = re.sub(r'^\s*(- \[[ xX]\] )(.*)', rf'$GREEN\1\2', l)
 
             rendered.append(Colors.format(l))
 
