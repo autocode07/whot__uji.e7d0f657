@@ -359,7 +359,7 @@ class ExtendedYaml(collections.UserDict):
         return yml
 
 
-class MarkdownFormatter(object):
+class MarkdownFormatter():
     '''
     A formatter object to produce GitLab-compatible markdown.
     The API is HTML-like, HTML tags are produced directly in the output,
