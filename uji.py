@@ -379,61 +379,23 @@ class MarkdownFormatter(object):
             cb.checkbox('first checkbox')
             cb.checkbox('second checkbox')
     '''
-    def __init__(self, fd):
-        self.fd = fd
-
-    def fprint(self, text):
-        print(text, file=self.fd)
-
-    def h1(self, text):
-        self.fprint(text)
-        self.fprint('=' * len(text))
-
-    def h2(self, text):
-        self.fprint(text)
-        self.fprint('-' * len(text))
-
-    def h3(self, text):
-        self.fprint(text)
-        self.fprint('.' * len(text))
-
-    def hr(self):
-        self.fprint('---')
-
-    def p(self, text):
-        self.fprint('')
-        self.fprint(text)
-        self.fprint('')
-
-    def as_code(self, text):
-        return f'`{text}`'
 
     class _Checkboxer(object):
-        def __init__(self, parent):
-            self.parent = parent
-
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *exc):
-            self.parent.fprint('')
-            return False
 
         def _checkbox(self, text, indent=0, symbol=''):
             spaces = " " * indent * 2
             self.parent.fprint(f'{spaces} - [ ]{" " if symbol else ""}{symbol} {text}')
+        def __init__(self, parent):
+            self.parent = parent
+
+        def file_attachment(self, filename, path):
+            self.checkbox_attachment(f'[`{filename}`]({path})')
 
         def checkbox(self, text, indent=0):
             self._checkbox(text, indent)
 
         def checkbox_attachment(self, text, indent=0):
             self._checkbox(text, indent, symbol='📎')
-
-        def checkbox_command(self, text, indent=0):
-            self._checkbox(text, indent, symbol='⚙')
-
-        def file_attachment(self, filename, path):
-            self.checkbox_attachment(f'[`{filename}`]({path})')
 
         def command_output(self, command, description, output_type, filename=None):
             if output_type == 'exitcode':
@@ -463,8 +425,46 @@ class MarkdownFormatter(object):
                 if description:
                     self.parent.fprint(f'  - {description}')
 
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            self.parent.fprint('')
+            return False
+
+        def checkbox_command(self, text, indent=0):
+            self._checkbox(text, indent, symbol='⚙')
+
+    def fprint(self, text):
+        print(text, file=self.fd)
+
+    def p(self, text):
+        self.fprint('')
+        self.fprint(text)
+        self.fprint('')
+
     def checkbox_list(self):
         return self._Checkboxer(self)
+
+    def as_code(self, text):
+        return f'`{text}`'
+
+    def h2(self, text):
+        self.fprint(text)
+        self.fprint('-' * len(text))
+    def __init__(self, fd):
+        self.fd = fd
+
+    def hr(self):
+        self.fprint('---')
+
+    def h3(self, text):
+        self.fprint(text)
+        self.fprint('.' * len(text))
+
+    def h1(self, text):
+        self.fprint(text)
+        self.fprint('=' * len(text))
 
 
 class UjiNew(object):
