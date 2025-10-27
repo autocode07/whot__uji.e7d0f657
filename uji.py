@@ -516,7 +516,7 @@ class UjiNew(object):
             self.path = directory / filename
 
         def __str__(self):
-            return self.filename
+            return f'UjiNew.FileName: {self.filename} -> {self.path}'
 
     class Command(object):
         def __init__(self, yaml):
