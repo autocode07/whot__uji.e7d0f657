@@ -471,11 +471,9 @@ class UjiNew(object):
     class Actor(object):
         def __init__(self, id, yaml):
             self.id = id
-            self.name = yaml.get('name', None) or self.id.replace('_', '-')
+            self.name = yaml.get('name', id)
             self.description = yaml.get('description', None)
-            self.tags = {}
-            for tname, tvalue in yaml.get('tags', {}).items():
-                self.tags[tname] = tvalue
+            self.tags = yaml.get('tags', {})
             self.tests = []
 
         @classmethod
