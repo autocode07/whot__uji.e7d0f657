@@ -409,31 +409,9 @@ class MarkdownFormatter(object):
         return f'`{text}`'
 
     class _Checkboxer(object):
-        def __init__(self, parent):
-            self.parent = parent
-
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *exc):
-            self.parent.fprint('')
-            return False
-
-        def _checkbox(self, text, indent=0, symbol=''):
-            spaces = " " * indent * 2
-            self.parent.fprint(f'{spaces} - [ ]{" " if symbol else ""}{symbol} {text}')
 
         def checkbox(self, text, indent=0):
             self._checkbox(text, indent)
-
-        def checkbox_attachment(self, text, indent=0):
-            self._checkbox(text, indent, symbol='📎')
-
-        def checkbox_command(self, text, indent=0):
-            self._checkbox(text, indent, symbol='⚙')
-
-        def file_attachment(self, filename, path):
-            self.checkbox_attachment(f'[`{filename}`]({path})')
 
         def command_output(self, command, description, output_type, filename=None):
             if output_type == 'exitcode':
@@ -462,6 +440,28 @@ class MarkdownFormatter(object):
                 self.checkbox_command(f'`{command}`: <strong>ADD COMMENTS HERE</strong>')
                 if description:
                     self.parent.fprint(f'  - {description}')
+
+        def __enter__(self):
+            return self
+
+        def file_attachment(self, filename, path):
+            self.checkbox_attachment(f'[`{filename}`]({path})')
+
+        def checkbox_command(self, text, indent=0):
+            self._checkbox(text, indent, symbol='⚙')
+
+        def checkbox_attachment(self, text, indent=0):
+            self._checkbox(text, indent, symbol='📎')
+
+        def _checkbox(self, text, indent=0, symbol=''):
+            spaces = " " * indent * 2
+            self.parent.fprint(f'{spaces} - [ ]{" " if symbol else ""}{symbol} {text}')
+
+        def __exit__(self, *exc):
+            self.parent.fprint('')
+            return False
+        def __init__(self, parent):
+            self.parent = parent
 
     def checkbox_list(self):
         return self._Checkboxer(self)
