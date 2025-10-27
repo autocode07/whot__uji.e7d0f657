@@ -293,7 +293,7 @@ class ExtendedYaml(collections.UserDict):
                 raise ValueError()
 
             if isinstance(a, list):
-                return a + b
+                return b + a
             elif isinstance(a, dict):
                 merged = {}
                 for k, v in a.items():
