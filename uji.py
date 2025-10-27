@@ -1057,7 +1057,6 @@ class UjiView(object):
         self._redraw()
 
     def toggle(self):
-        line = self.lines[self.cursor_offset]
         if not self.is_checkbox(line):
             return
 
