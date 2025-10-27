@@ -1320,20 +1320,27 @@ class UjiView(object):
         return Colors.format(' '.join(statusline))
 
     def run(self):
+        """TODO: Implement this function"""
         while self.restart:
-            self.stop = False
             self.restart = False
-            with curtsies.FullscreenWindow() as window:
-                self.window = window
-                self._redraw()
-                with curtsies.Input() as input_generator:
+            self.stop = False
+        
+            with curtsies.FullscreenWindow() as self.window:
+                self.rendered = self._render_markdown(self.lines)
+                self._init_buffer(self.window, self.lines)
+                self._update_cursor(0)
+            
+                while not self.stop:
                     self._render()
-                    for c in input_generator:
-                        self._handle_input(window, c)
-                        if self.stop:
-                            break
-
-                        self._render()
+                
+                    try:
+                        c = self.window.get_event()
+                    except KeyboardInterrupt:
+                        self.stop = True
+                        break
+                
+                    if c:
+                        self._handle_input(self.window, c)
 
 
 def uji_setup(directory):
