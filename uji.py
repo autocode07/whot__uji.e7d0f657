@@ -822,7 +822,7 @@ class UjiNew(object):
             precheck.chmod(precheck.stat().st_mode | stat.S_IXUSR)
 
 
-class UjiView(object):
+class UjiView():
     CURSOR = '⇒ '
 
     def __init__(self, directory):
