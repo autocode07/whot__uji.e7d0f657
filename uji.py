@@ -1130,15 +1130,11 @@ class UjiView(object):
                 'multi': r'^(\s*)- \[.\].* `(.*)`:$',
                 'exitcode': r'^(\s*)- \[.\].* `(.*)`$',
         }
-
-        command_type = None
         command_match = None
 
         for type_c, re_c in command_re.items():
-            match = re.match(re_c, line)
             if match:
                 command_type = type_c
-                command_match = match
                 break
 
         if command_type is None:
@@ -1146,7 +1142,6 @@ class UjiView(object):
             return
 
         command = match[2]
-        output = []
         insert_offset = self.cursor_offset + 1
         offset = -1
 
@@ -1173,7 +1168,6 @@ class UjiView(object):
                         self.writeout()
                         self._redraw()
                         self._render()
-                        line = proc.stdout.readline()
                 else:
                     output.extend(proc.stdout.readlines())
             result = proc.poll()
@@ -1204,7 +1198,6 @@ class UjiView(object):
         # check if the result was already given:
         res_match = re.match(f'{" " * (indent)} - result code:.*', self.lines[insert_offset])
         if res_match:
-            self.lines[insert_offset] = result_line
             insert_offset += 1
         else:
             insert_offset = self._insert(insert_offset, result_line)
@@ -1213,7 +1206,6 @@ class UjiView(object):
             # no need to do anything more for exit code
             pass
         elif command_type == 'attach':
-            filename = self.directory / match[3]
             with open(filename, 'w') as f:
                 f.write(''.join(output))
             self.repo.index.add([os.fspath(filename)])
@@ -1234,7 +1226,6 @@ class UjiView(object):
                 insert_offset = self._insert(insert_offset, '```\n')
                 for l in output:
                     insert_offset = self._insert(insert_offset, l)
-                insert_offset = self._insert(insert_offset, '```\n')
         else:
             return
 
