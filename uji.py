@@ -1446,16 +1446,9 @@ def uji(verbose):
 @click.argument('template', type=click.Path())
 @click.argument('directory', required=False, type=click.Path())
 def new(template, directory):
-    '''Create a new test log directory from a YAML template.'''
-    try:
-        if not Path(template).exists():
-            for suffix in ('.yaml', '.yml'):
-                alternative = Path(f"{template}{suffix}")
-                if alternative.exists():
-                    template = alternative
-        UjiNew(template, directory).generate()
-    except YamlError as e:
-        logger.critical(f'Failed to parse YAML file: {e}')
+    """Create a new test log directory from a YAML template."""
+    uji_new = UjiNew(template, directory)
+    uji_new.generate()
 
 
 # subcommand: uji view
