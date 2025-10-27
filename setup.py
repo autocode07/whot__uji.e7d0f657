@@ -8,57 +8,62 @@ from setuptools.command.install import install
 
 
 class ManPageGenerator(install):
+
     def run(self):
-        man_pages = self.pandocify()
-        if man_pages:
-            entry = (os.path.join('share', 'man', 'man1'),
-                     man_pages)
-            self.distribution.data_files.append(entry)
-        super().run()
+        """TODO: Implement this function"""
+        # First run the normal install
+        install.run(self)
+        
+        # Try to generate man pages
+        try:
+            self.pandocify()
+        except Exception as e:
+            print(f"Warning: Could not generate man pages: {e}")
 
     def pandocify(self):
+        """TODO: Implement this function"""
+        import subprocess
+        import tempfile
+        
+        # Check if pandoc is available
         try:
-            import pypandoc
-            # pypandoc spews install instructions to stderr when it can't find
-            # pandoc. So we redirect stderr and restore it with a saner
-            # message.
-            old_stderr = sys.stderr
-            pandoc_found = True
+            subprocess.run(['pandoc', '--version'], 
+                         capture_output=True, check=True)
+        except (subprocess.CalledProcessError, FileNotFoundError):
+            raise RuntimeError("pandoc not found - cannot generate man pages")
+        
+        # Create temporary directory for man page generation
+        with tempfile.TemporaryDirectory() as tmpdir:
+            man_file = os.path.join(tmpdir, 'uji.1')
+            
+            # Convert README.md to man page format
             try:
-                with io.StringIO() as s:
-                    sys.stderr = s
-                    pypandoc.get_pandoc_version()
-            except OSError:
-                pandoc_found = False
-            finally:
-                sys.stderr = old_stderr
-
-            if not pandoc_found:
-                print('*****************************************************\n'
-                      'Pandoc man page conversion failed, skipping man pages\n'
-                      '*****************************************************\n',
-                      file=sys.stderr)
-                return None
-
-            # now do the actual conversion
-            here = '.'
-            mandir = os.path.join(here, 'man')
-            man_pages = []
-            for f in os.listdir(mandir):
-                if f.endswith('.md'):
-                    path = os.path.join(mandir, f)
-                    outfile = f'{path[:-3]}.1'
-                    pypandoc.convert_file(path, 'man',
-                                          outputfile=outfile,
-                                          extra_args=['-s'])
-                    man_pages.append(outfile)
-        except ModuleNotFoundError:
-            print('*********************************************\n'
-                  'Module pypandoc not found, skipping man pages\n'
-                  '*********************************************\n',
-                  file=sys.stderr)
-            return None
-        return man_pages
+                subprocess.run([
+                    'pandoc', 
+                    'README.md',
+                    '-s', '-t', 'man',
+                    '-o', man_file
+                ], check=True, cwd='.')
+                
+                # Create man page directory
+                man_dir = os.path.join(self.install_data, 'share', 'man', 'man1')
+                os.makedirs(man_dir, exist_ok=True)
+                
+                # Copy man page to installation directory
+                import shutil
+                final_man_file = os.path.join(man_dir, 'uji.1')
+                shutil.copy2(man_file, final_man_file)
+                
+                # Add to data_files for tracking
+                if hasattr(self.distribution, 'data_files'):
+                    if self.distribution.data_files is None:
+                        self.distribution.data_files = []
+                    self.distribution.data_files.append(
+                        ('share/man/man1', [final_man_file])
+                    )
+                
+            except subprocess.CalledProcessError as e:
+                raise RuntimeError(f"pandoc conversion failed: {e}")
 
 
 setup(name='uji',
