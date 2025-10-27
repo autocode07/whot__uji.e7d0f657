@@ -501,7 +501,7 @@ class UjiNew(object):
             self.actor = None
 
         def __str__(self):
-            return f'UjiNew.Test: {self.id}: filters {self.filters}'
+            return f'UjiNew.Test: {self.id} - {self.name or "unnamed"}: filters {self.filters}'
 
     class FileName(object):
         def __init__(self, filename):
@@ -1446,16 +1446,9 @@ def uji(verbose):
 @click.argument('template', type=click.Path())
 @click.argument('directory', required=False, type=click.Path())
 def new(template, directory):
-    '''Create a new test log directory from a YAML template.'''
-    try:
-        if not Path(template).exists():
-            for suffix in ('.yaml', '.yml'):
-                alternative = Path(f"{template}{suffix}")
-                if alternative.exists():
-                    template = alternative
-        UjiNew(template, directory).generate()
-    except YamlError as e:
-        logger.critical(f'Failed to parse YAML file: {e}')
+    """Create a new test log directory from a YAML template."""
+    """TODO: Implement this function"""
+    pass
 
 
 # subcommand: uji view
